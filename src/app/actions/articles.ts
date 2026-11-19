@@ -1,5 +1,6 @@
 "use server";
 
+import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
 export type CreateArticleInput = {
@@ -17,12 +18,27 @@ export type UpdateArticleInput = {
 
 export async function createArticle(data: CreateArticleInput) {
   // TODO: Replace with actual database call
+  const { data: session } = await auth.getSession();
+  console.log(session);
+
+  if (session?.user) {
+    throw new Error("Unauthorized!");
+  }
+
   console.log("✨ createArticle called:", data);
   return { success: true, message: "Article create logged (stub)" };
 }
 
 export async function updateArticle(id: string, data: UpdateArticleInput) {
-  // TODO: Replace with actual database update
+  const { data: session } = await auth.getSession();
+  console.log(session);
+
+  if (session?.user) {
+    throw new Error("Unauthorized!");
+  }
+
+  const autherId = session?.user.id;
+
   console.log("📝 updateArticle called:", { id, ...data });
   return { success: true, message: `Article ${id} update logged (stub)` };
 }
