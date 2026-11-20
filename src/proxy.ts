@@ -8,5 +8,7 @@ export default auth.middleware({
 
 export const config = {
   // Routes that require a signed-in user (creating and editing wiki pages).
-  matcher: ["/wiki/new", "/wiki/:id/edit"],
+  // Must mirror the folders under src/app/wiki: new/[id] and edit/[id].
+  // `:path*` also matches the bare prefix (e.g. /wiki/new).
+  matcher: ["/wiki/new/:path*", "/wiki/edit/:path*"],
 };
