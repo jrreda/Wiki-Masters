@@ -2,8 +2,10 @@
 
 import MDEditor from "@uiw/react-md-editor";
 import { Upload, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type React from "react";
 import { useState } from "react";
+import { createArticle, updateArticle } from "@/app/actions/articles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,12 +16,6 @@ interface WikiEditorProps {
   initialContent?: string;
   isEditing?: boolean;
   articleId?: string;
-}
-
-interface FormData {
-  title: string;
-  content: string;
-  files: File[];
 }
 
 interface FormErrors {
@@ -38,6 +34,8 @@ export default function WikiEditor({
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const router = useRouter();
 
   // Validate form
   const validateForm = (): boolean => {
@@ -78,42 +76,36 @@ export default function WikiEditor({
     }
 
     setIsSubmitting(true);
+    setSubmitError(null);
 
-    const formData: FormData = {
-      title: title.trim(),
-      content: content.trim(),
-      files,
-    };
+    // Attachments aren't saved yet: there is no file storage to send them to.
+    const data = { title: title.trim(), content: content.trim() };
 
-    // Log the form data (as requested - no actual API calls)
-    console.log("Form submitted:", {
-      action: isEditing ? "edit" : "create",
-      articleId: isEditing ? articleId : undefined,
-      data: formData,
-    });
-
-    // Simulate API call delay
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    setIsSubmitting(false);
-
-    // In a real app, you would navigate after successful submission
-    alert(
-      `Article ${
-        isEditing ? "updated" : "created"
-      } successfully! Check console for form data.`,
-    );
+    try {
+      const result =
+        isEditing && articleId
+          ? await updateArticle(articleId, data)
+          : await createArticle(data);
+      router.push(`/wiki/${result.id}`);
+    } catch (error) {
+      // Production builds replace server error messages with a generic one.
+      setSubmitError(
+        error instanceof Error ? error.message : "Could not save the article.",
+      );
+      setIsSubmitting(false);
+    }
   };
 
   // Handle cancel
   const handleCancel = () => {
-    // In a real app, you would navigate back
     const shouldLeave = window.confirm(
       "Are you sure you want to cancel? Any unsaved changes will be lost.",
     );
-    if (shouldLeave) {
-      console.log("User cancelled editing");
-      // navigation logic would go here
+    if (!shouldLeave) return;
+    if (isEditing && articleId) {
+      router.push(`/wiki/${articleId}`);
+    } else {
+      router.push("/");
     }
   };
 
@@ -256,6 +248,11 @@ export default function WikiEditor({
         {/* Action Buttons */}
         <Card>
           <CardContent className="pt-6">
+            {submitError && (
+              <p role="alert" className="mb-4 text-destructive text-sm">
+                {submitError}
+              </p>
+            )}
             <div className="flex justify-end space-x-4">
               <Button
                 type="button"

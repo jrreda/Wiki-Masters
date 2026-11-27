@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import WikiArticleViewer from "@/components/wiki-article-viewer";
+import { getCurrentUserId } from "@/lib/auth/session";
 import { getArticleById } from "@/lib/data/articles";
 
 // With Cache Components, params are runtime data (no generateStaticParams), so
@@ -19,15 +20,20 @@ async function Article({ id }: { id: string }) {
   const articleId = Number(id);
   if (!Number.isSafeInteger(articleId) || articleId < 1) notFound();
 
-  const article = await getArticleById(articleId);
+  const [article, userId] = await Promise.all([
+    getArticleById(articleId),
+    getCurrentUserId(),
+  ]);
   if (!article) notFound();
 
-  // TODO: derive from the session (author or admin) once auth is wired here.
-  const canEdit = true;
+  // Only the author sees Edit/Delete. This only hides the buttons: the edit
+  // page and the server actions enforce the same rule on their own.
+  const { authorId, ...rest } = article;
+  const canEdit = userId !== null && userId === authorId;
 
   return (
     <WikiArticleViewer
-      article={{ ...article, createdAt: article.createdAt.toISOString() }}
+      article={{ ...rest, createdAt: rest.createdAt.toISOString() }}
       canEdit={canEdit}
     />
   );

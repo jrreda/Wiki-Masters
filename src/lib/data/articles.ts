@@ -43,6 +43,7 @@ export async function getArticleById(id: number) {
       content: articles.content,
       imageUrl: articles.imageUrl,
       createdAt: articles.createdAt,
+      authorId: articles.authorId,
       author: authUsers.name,
     })
     .from(articles)

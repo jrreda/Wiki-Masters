@@ -1,10 +1,10 @@
 "use client";
 
-import { Calendar, ChevronRight, Edit, Home, Trash, User } from "lucide-react";
+import { Calendar, ChevronRight, Edit, Home, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
-import { deleteArticleForm } from "@/app/actions/articles";
+import DeleteArticleButton from "@/components/delete-article-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -75,31 +75,6 @@ export default function WikiArticleViewer({
             </div>
           </div>
         </div>
-
-        {/* Edit Button - Only shown if user has edit permissions */}
-        {canEdit && (
-          <div className="flex items-center gap-2 ml-4">
-            <Link href={`/wiki/edit/${article.id}`} className="cursor-pointer">
-              <Button variant="outline" className="cursor-pointer">
-                <Edit className="mr-2 w-4 h-4" />
-                Edit Article
-              </Button>
-            </Link>
-
-            {/* Delete form calls the server action wrapper */}
-            <form action={deleteArticleForm}>
-              <input type="hidden" name="id" value={String(article.id)} />
-              <Button
-                type="submit"
-                variant="destructive"
-                className="ml-2 cursor-pointer"
-              >
-                <Trash className="mr-2 w-4 h-4" />
-                Delete
-              </Button>
-            </form>
-          </div>
-        )}
       </div>
 
       {/* Article Content */}
@@ -230,17 +205,7 @@ export default function WikiArticleViewer({
               </Button>
             </Link>
 
-            <form action={deleteArticleForm}>
-              <input type="hidden" name="id" value={String(article.id)} />
-              <Button
-                type="submit"
-                variant="destructive"
-                className="cursor-pointer"
-              >
-                <Trash className="mr-2 w-4 h-4" />
-                Delete
-              </Button>
-            </form>
+            <DeleteArticleButton articleId={article.id} title={article.title} />
           </div>
         )}
       </div>
